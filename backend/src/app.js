@@ -7,6 +7,8 @@ import { requireAuth } from './middleware/auth.js';
 import buildingRoutes from './routes/buildings.js';
 import roomRoutes from './routes/rooms.js';
 import tenantRoutes from './routes/tenants.js';
+import paymentRoutes from './routes/payments.js';
+import dashboardRoutes from './routes/dashboard.js';
 
 const app = express();
 
@@ -24,6 +26,8 @@ app.use('/api', requireAuth);
 app.use('/api/buildings', buildingRoutes);
 app.use('/api', roomRoutes);
 app.use('/api', tenantRoutes);
+app.use('/api', paymentRoutes);
+app.use('/api', dashboardRoutes);
 
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
