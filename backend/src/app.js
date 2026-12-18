@@ -3,6 +3,10 @@ import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.js';
+import { requireAuth } from './middleware/auth.js';
+import buildingRoutes from './routes/buildings.js';
+import roomRoutes from './routes/rooms.js';
+import tenantRoutes from './routes/tenants.js';
 
 const app = express();
 
@@ -15,10 +19,19 @@ app.use(cookieParser());
 app.get('/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
 
+// Everything below this line requires a logged-in owner
+app.use('/api', requireAuth);
+app.use('/api/buildings', buildingRoutes);
+app.use('/api', roomRoutes);
+app.use('/api', tenantRoutes);
+
 app.use((req, res) => res.status(404).json({ error: 'Not found' }));
 
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
+  if (err.code === 'P2002') {
+    return res.status(409).json({ error: 'That value already exists' });
+  }
   console.error(err);
   res.status(500).json({ error: 'Internal server error' }); // never leak stack traces
 });
