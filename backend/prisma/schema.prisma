@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  OVERDUE
+}
+
+model Owner {
+  id        String     @id @default(cuid())
+  name      String
+  email     String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  buildings Building[]
+}
+
+model Building {
+  id        String   @id @default(cuid())
+  name      String
+  address   String
+  city      String
+  ownerId   String
+  owner     Owner    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  rooms     Room[]
+  createdAt DateTime @default(now())
+
+  @@index([ownerId])
+}
+
+model Room {
+  id         String   @id @default(cuid())
+  number     String
+  floor      Int      @default(0)
+  capacity   Int      @default(1)
+  rent       Int      // monthly rent per bed, in rupees
+  buildingId String
+  building   Building @relation(fields: [buildingId], references: [id], onDelete: Cascade)
+  tenants    Tenant[]
+
+  @@unique([buildingId, number])
+  @@index([buildingId])
+}
+
+model Tenant {
+  id          String    @id @default(cuid())
+  name        String
+  phone       String
+  email       String?
+  idProofType String?
+  joinedOn    DateTime  @default(now())
+  leftOn      DateTime?
+  deposit     Int       @default(0)
+  roomId      String
+  room        Room      @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  payments    Payment[]
+
+  @@index([roomId])
+}
+
+model Payment {
+  id       String        @id @default(cuid())
+  month    String        // format "2026-12"
+  amount   Int
+  status   PaymentStatus @default(PENDING)
+  paidOn   DateTime?
+  tenantId String
+  tenant   Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, month])
+  @@index([tenantId])
+}
