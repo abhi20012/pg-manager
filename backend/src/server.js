@@ -7,4 +7,4 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
 }
 
 const port = process.env.PORT || 4000;
-app.listen(port, () => console.log(`API running on http://localhost:${port}`));
+app.listen(port, '0.0.0.0', () => console.log(`API running on http://localhost:${port}`));
