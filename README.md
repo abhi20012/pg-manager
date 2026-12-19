@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/YOUR_USERNAME/pg-manager/actions/workflows/ci.yml">
-    <img src="https://github.com/YOUR_USERNAME/pg-manager/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  <a href="https://github.com/abhi20012/pg-manager/actions/workflows/ci.yml">
+    <img src="https://github.com/abhi20012/pg-manager/actions/workflows/ci.yml/badge.svg" alt="CI" />
   </a>
 </p>
 
