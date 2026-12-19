@@ -1,10 +1,22 @@
-# PG Manager
+<p align="center">
+  <img src="docs/logo.svg" alt="PG Manager logo" width="80" />
+</p>
 
-![CI](https://github.com/<your-username>/pg-manager/actions/workflows/ci.yml/badge.svg)
+<h1 align="center">PG Manager</h1>
 
-Web app for PG (paying guest) owners to manage buildings, rooms, tenants and monthly rent, with a live dashboard.
+<p align="center">
+  Manage buildings, rooms, tenants and monthly rent for your PG in one place.
+</p>
 
-![Dashboard](docs/dashboard.png)
+<p align="center">
+  <a href="https://github.com/YOUR_USERNAME/pg-manager/actions/workflows/ci.yml">
+    <img src="https://github.com/YOUR_USERNAME/pg-manager/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+</p>
+
+<p align="center">
+  <img src="docs/dashboard.png" alt="PG Manager dashboard" width="900" />
+</p>
 
 ## Features
 - Buildings, rooms and bed-level occupancy
