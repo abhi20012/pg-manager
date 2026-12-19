@@ -11,6 +11,7 @@ import paymentRoutes from './routes/payments.js';
 import dashboardRoutes from './routes/dashboard.js';
 
 const app = express();
+app.set('trust proxy', 1); // one proxy (nginx) in front of the API
 
 app.disable('x-powered-by');
 app.use(helmet());
