@@ -70,7 +70,10 @@ export default function Layout() {
             <Icon size={20} /> {label}
           </NavLink>
         ))}
-        <button onClick={logout} className="flex flex-col items-center gap-0.5 px-3 py-1 text-xs text-slate-500">
+        <button
+          onClick={logout}
+          className="flex flex-col items-center gap-0.5 px-3 py-1 text-xs text-slate-500"
+        >
           <LogOut size={20} /> Exit
         </button>
       </nav>

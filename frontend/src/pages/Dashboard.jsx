@@ -14,7 +14,9 @@ function Stat({ icon: Icon, label, value, sub, tone }) {
     <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
       <div className="flex items-center justify-between">
         <p className="text-sm font-medium text-slate-500">{label}</p>
-        <span className={`rounded-lg p-2 ${tones[tone]}`}><Icon size={18} /></span>
+        <span className={`rounded-lg p-2 ${tones[tone]}`}>
+          <Icon size={18} />
+        </span>
       </div>
       <p className="mt-3 text-2xl font-bold">{value}</p>
       <p className="mt-1 text-xs text-slate-500">{sub}</p>
@@ -30,12 +32,19 @@ export default function Dashboard() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    api.get('/dashboard').then(setData).catch((e) => setError(e.message));
+    api
+      .get('/dashboard')
+      .then(setData)
+      .catch((e) => setError(e.message));
   }, []);
 
   if (error) return <p className="rounded-lg bg-red-50 p-4 text-red-700">{error}</p>;
   if (!data) {
-    return <div className="flex justify-center py-20 text-indigo-600"><Loader2 className="animate-spin" /></div>;
+    return (
+      <div className="flex justify-center py-20 text-indigo-600">
+        <Loader2 className="animate-spin" />
+      </div>
+    );
   }
 
   const chart = data.revenueHistory.map((r) => ({ ...r, label: monthLabel(r.month) }));
@@ -45,19 +54,40 @@ export default function Dashboard() {
       <div>
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <p className="text-sm text-slate-500">
-          {data.buildings} building(s) · {data.rooms} room(s) · overview for {monthLabel(data.month)}
+          {data.buildings} building(s) · {data.rooms} room(s) · overview for{' '}
+          {monthLabel(data.month)}
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat icon={Bed} tone="indigo" label="Occupancy" value={`${data.occupancyRate}%`}
-          sub={`${data.occupiedBeds} of ${data.totalBeds} beds filled`} />
-        <Stat icon={IndianRupee} tone="green" label="Collected this month" value={inr(data.collectedThisMonth)}
-          sub="Rent marked as paid" />
-        <Stat icon={Clock} tone="amber" label="Pending this month" value={inr(data.pendingThisMonth)}
-          sub="Yet to be received" />
-        <Stat icon={AlertTriangle} tone="red" label="Overdue" value={inr(data.overdueAmount)}
-          sub={`${data.overdueCount} payment(s) from earlier months`} />
+        <Stat
+          icon={Bed}
+          tone="indigo"
+          label="Occupancy"
+          value={`${data.occupancyRate}%`}
+          sub={`${data.occupiedBeds} of ${data.totalBeds} beds filled`}
+        />
+        <Stat
+          icon={IndianRupee}
+          tone="green"
+          label="Collected this month"
+          value={inr(data.collectedThisMonth)}
+          sub="Rent marked as paid"
+        />
+        <Stat
+          icon={Clock}
+          tone="amber"
+          label="Pending this month"
+          value={inr(data.pendingThisMonth)}
+          sub="Yet to be received"
+        />
+        <Stat
+          icon={AlertTriangle}
+          tone="red"
+          label="Overdue"
+          value={inr(data.overdueAmount)}
+          sub={`${data.overdueCount} payment(s) from earlier months`}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -85,12 +115,24 @@ export default function Dashboard() {
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <h2 className="mb-4 font-semibold">Beds</h2>
           <div className="h-3 overflow-hidden rounded-full bg-slate-100">
-            <div className="h-full rounded-full bg-indigo-600" style={{ width: `${data.occupancyRate}%` }} />
+            <div
+              className="h-full rounded-full bg-indigo-600"
+              style={{ width: `${data.occupancyRate}%` }}
+            />
           </div>
           <dl className="mt-5 space-y-3 text-sm">
-            <div className="flex justify-between"><dt className="text-slate-500">Total beds</dt><dd className="font-semibold">{data.totalBeds}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Occupied</dt><dd className="font-semibold">{data.occupiedBeds}</dd></div>
-            <div className="flex justify-between"><dt className="text-slate-500">Vacant</dt><dd className="font-semibold">{data.vacantBeds}</dd></div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Total beds</dt>
+              <dd className="font-semibold">{data.totalBeds}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Occupied</dt>
+              <dd className="font-semibold">{data.occupiedBeds}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-slate-500">Vacant</dt>
+              <dd className="font-semibold">{data.vacantBeds}</dd>
+            </div>
           </dl>
         </div>
       </div>

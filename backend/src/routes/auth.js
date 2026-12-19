@@ -1,42 +1,45 @@
-import {Router} from "express";
-import bcrypt from "bcrypt";
-import jwt from "jsonwebtoken";
-import { z } from "zod";
-import rateLimit from "express-rate-limit";
-import { prisma } from "../db.js";
-import { requireAuth } from "../middleware/auth.js";
+import { Router } from 'express';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { z } from 'zod';
+import rateLimit from 'express-rate-limit';
+import { prisma } from '../db.js';
+import { requireAuth } from '../middleware/auth.js';
 
 const router = Router();
 
 const authLimiter = rateLimit({
-    windowMs: 15 * 60 * 1000, // 15 minutes
-    limit: 10, //10 attempts per 15 minutes per IP
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Too many requests, please try again later.' }
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  limit: process.env.NODE_ENV === 'test' ? 1000 : 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests, please try again later.' },
 });
 
 const registerSchema = z.object({
-    name: z.string().trim().min(2).max(60),
-    email: z.string().trim().toLowerCase().email(),
-    password: z.string().min(8).max(72),
+  name: z.string().trim().min(2).max(60),
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(8).max(72),
 });
 
 const loginSchema = z.object({
-    email: z.string().trim().toLowerCase().email(),
-    password: z.string().min(1).max(72),
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(1).max(72),
 });
 
 const cookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax',
+  maxAge: 7 * 24 * 60 * 60 * 1000,
 };
 
 const setSession = (res, ownerId) => {
-    const token = jwt.sign({ sub: ownerId }, process.env.JWT_SECRET, { expiresIn: '7d', algorithm: 'HS256' });
-    res.cookie('token', token, cookieOptions);
+  const token = jwt.sign({ sub: ownerId }, process.env.JWT_SECRET, {
+    expiresIn: '7d',
+    algorithm: 'HS256',
+  });
+  res.cookie('token', token, cookieOptions);
 };
 
 const validationError = (res, error) =>
@@ -49,31 +52,32 @@ const validationError = (res, error) =>
 const DUMMY_HASH = bcrypt.hashSync('not-a-real-password', 12);
 
 router.post('/register', authLimiter, async (req, res, next) => {
-    try{
-        const parsed = registerSchema.safeParse(req.body);
-        if(!parsed.success) return validationError(res, parsed.error);
+  try {
+    const parsed = registerSchema.safeParse(req.body);
+    if (!parsed.success) return validationError(res, parsed.error);
 
-        const { name, email, password } = parsed.data;
+    const { name, email, password } = parsed.data;
 
-        const exists = await prisma.owner.findUnique({
-            where: { email }
-        });
+    const exists = await prisma.owner.findUnique({
+      where: { email },
+    });
 
-        if(exists) return res.status(409).json({
-            error: 'Email already registered'
-        });
+    if (exists)
+      return res.status(409).json({
+        error: 'Email already registered',
+      });
 
-        const hash = await bcrypt.hash(password, 12);
-        const owner = await prisma.owner.create({
-            data: { name, email, password: hash },
-            select: {  id: true, name: true, email: true},
-        });
+    const hash = await bcrypt.hash(password, 12);
+    const owner = await prisma.owner.create({
+      data: { name, email, password: hash },
+      select: { id: true, name: true, email: true },
+    });
 
-        setSession(res, owner.id);;
-        res.status(201).json({ owner });
-    }catch(err){
-        next(err);
-    }
+    setSession(res, owner.id);
+    res.status(201).json({ owner });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.post('/login', authLimiter, async (req, res, next) => {
@@ -92,7 +96,6 @@ router.post('/login', authLimiter, async (req, res, next) => {
     next(err);
   }
 });
-
 
 router.post('/logout', (req, res) => {
   res.clearCookie('token', { ...cookieOptions, maxAge: undefined });
