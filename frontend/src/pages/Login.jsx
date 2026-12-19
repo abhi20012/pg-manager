@@ -40,14 +40,20 @@ export default function Login() {
         </div>
         <div>
           <h1 className="text-4xl font-bold leading-tight">
-            Run your PG<br />without the paperwork.
+            Run your PG
+            <br />
+            without the paperwork.
           </h1>
           <p className="mt-4 max-w-md text-indigo-100">
             Track rooms, tenants and monthly rent in one place, and see who has paid at a glance.
           </p>
           <div className="mt-8 space-y-3 text-sm text-indigo-100">
-            <p className="flex items-center gap-2"><TrendingUp size={18} /> Live occupancy and revenue</p>
-            <p className="flex items-center gap-2"><ShieldCheck size={18} /> Your data is private to you</p>
+            <p className="flex items-center gap-2">
+              <TrendingUp size={18} /> Live occupancy and revenue
+            </p>
+            <p className="flex items-center gap-2">
+              <ShieldCheck size={18} /> Your data is private to you
+            </p>
           </div>
         </div>
         <p className="text-xs text-indigo-200">© {new Date().getFullYear()} PG Manager</p>
@@ -59,13 +65,28 @@ export default function Login() {
             {mode === 'login' ? 'Welcome back' : 'Create your account'}
           </h2>
           <p className="text-sm text-slate-500">
-            {mode === 'login' ? 'Sign in to manage your buildings.' : 'Start managing your PG in minutes.'}
+            {mode === 'login'
+              ? 'Sign in to manage your buildings.'
+              : 'Start managing your PG in minutes.'}
           </p>
 
           {mode === 'register' && (
-            <input className={input} placeholder="Full name" value={form.name} onChange={set('name')} required />
+            <input
+              className={input}
+              placeholder="Full name"
+              value={form.name}
+              onChange={set('name')}
+              required
+            />
           )}
-          <input className={input} type="email" placeholder="Email" value={form.email} onChange={set('email')} required />
+          <input
+            className={input}
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={set('email')}
+            required
+          />
           <input
             className={input}
             type="password"
@@ -91,7 +112,10 @@ export default function Login() {
             <button
               type="button"
               className="font-medium text-indigo-600 hover:underline"
-              onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}
+              onClick={() => {
+                setMode(mode === 'login' ? 'register' : 'login');
+                setError('');
+              }}
             >
               {mode === 'login' ? 'Create an account' : 'Sign in'}
             </button>

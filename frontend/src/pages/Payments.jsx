@@ -24,10 +24,16 @@ export default function Payments() {
     if (status) qs.set('status', status);
     return api
       .get(`/payments?${qs}`)
-      .then((d) => { setPayments(d.payments); setError(''); })
+      .then((d) => {
+        setPayments(d.payments);
+        setError('');
+      })
       .catch((e) => setError(e.message));
   };
-  useEffect(() => { setPayments(null); load(); }, [month, status]);
+  useEffect(() => {
+    setPayments(null);
+    load();
+  }, [month, status]);
 
   async function generate() {
     setBusy(true);
@@ -75,8 +81,18 @@ export default function Payments() {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <input type="month" className={`${inputCls} !w-auto`} value={month} max={thisMonth()} onChange={(e) => setMonth(e.target.value)} />
-        <select className={`${inputCls} !w-auto`} value={status} onChange={(e) => setStatus(e.target.value)}>
+        <input
+          type="month"
+          className={`${inputCls} !w-auto`}
+          value={month}
+          max={thisMonth()}
+          onChange={(e) => setMonth(e.target.value)}
+        />
+        <select
+          className={`${inputCls} !w-auto`}
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
           <option value="">All statuses</option>
           <option value="PENDING">Pending</option>
           <option value="PAID">Paid</option>
@@ -102,12 +118,16 @@ export default function Payments() {
       </div>
 
       {!payments ? (
-        <div className="flex justify-center py-20 text-indigo-600"><Loader2 className="animate-spin" /></div>
+        <div className="flex justify-center py-20 text-indigo-600">
+          <Loader2 className="animate-spin" />
+        </div>
       ) : payments.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-16 text-center">
           <IndianRupee className="mx-auto text-slate-300" size={40} />
           <h2 className="mt-3 font-semibold">No payments here</h2>
-          <p className="mt-1 text-sm text-slate-500">Click "Generate dues for month" to create rent entries for your tenants.</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Click "Generate dues for month" to create rent entries for your tenants.
+          </p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -131,15 +151,24 @@ export default function Payments() {
                   </td>
                   <td className="px-4 py-3">
                     {p.tenant.room.number}
-                    <span className="block text-xs text-slate-500">{p.tenant.room.building.name}</span>
+                    <span className="block text-xs text-slate-500">
+                      {p.tenant.room.building.name}
+                    </span>
                   </td>
                   <td className="px-4 py-3">{p.month}</td>
                   <td className="px-4 py-3 font-medium">{inr(p.amount)}</td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${badge[p.status]}`}>{p.status}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${badge[p.status]}`}
+                    >
+                      {p.status}
+                    </span>
                     {p.paidOn && (
                       <span className="block text-xs text-slate-400">
-                        {new Date(p.paidOn).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                        {new Date(p.paidOn).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                        })}
                       </span>
                     )}
                   </td>
@@ -152,7 +181,15 @@ export default function Payments() {
                           : 'inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700'
                       }
                     >
-                      {p.status === 'PAID' ? <><Undo2 size={14} /> Undo</> : <><Check size={14} /> Mark paid</>}
+                      {p.status === 'PAID' ? (
+                        <>
+                          <Undo2 size={14} /> Undo
+                        </>
+                      ) : (
+                        <>
+                          <Check size={14} /> Mark paid
+                        </>
+                      )}
                     </button>
                   </td>
                 </tr>

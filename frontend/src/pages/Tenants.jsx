@@ -34,11 +34,18 @@ function TenantForm({ initial, onSaved, onClose }) {
   // Check-in only: pick a building, then a room that still has a free bed
   useEffect(() => {
     if (initial) return;
-    api.get('/buildings').then((d) => setBuildings(d.buildings)).catch((e) => setError(e.message));
+    api
+      .get('/buildings')
+      .then((d) => setBuildings(d.buildings))
+      .catch((e) => setError(e.message));
   }, [initial]);
 
   useEffect(() => {
-    if (!buildingId) { setRooms([]); setRoomId(''); return; }
+    if (!buildingId) {
+      setRooms([]);
+      setRoomId('');
+      return;
+    }
     api
       .get(`/buildings/${buildingId}`)
       .then((d) => setRooms(d.building.rooms.filter((r) => r._count.tenants < r.capacity)))
@@ -74,15 +81,32 @@ function TenantForm({ initial, onSaved, onClose }) {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={label}>Building</label>
-            <select className={inputCls} value={buildingId} onChange={(e) => setBuildingId(e.target.value)} required>
+            <select
+              className={inputCls}
+              value={buildingId}
+              onChange={(e) => setBuildingId(e.target.value)}
+              required
+            >
               <option value="">Select…</option>
-              {buildings.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+              {buildings.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
             </select>
           </div>
           <div>
             <label className={label}>Room (with a free bed)</label>
-            <select className={inputCls} value={roomId} onChange={(e) => setRoomId(e.target.value)} required disabled={!buildingId}>
-              <option value="">{buildingId && rooms.length === 0 ? 'No vacant rooms' : 'Select…'}</option>
+            <select
+              className={inputCls}
+              value={roomId}
+              onChange={(e) => setRoomId(e.target.value)}
+              required
+              disabled={!buildingId}
+            >
+              <option value="">
+                {buildingId && rooms.length === 0 ? 'No vacant rooms' : 'Select…'}
+              </option>
               {rooms.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.number} · {r.capacity - r._count.tenants} free · {inr(r.rent)}
@@ -99,7 +123,15 @@ function TenantForm({ initial, onSaved, onClose }) {
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={label}>Mobile number</label>
-          <input className={inputCls} inputMode="numeric" maxLength={10} placeholder="9876543210" value={form.phone} onChange={set('phone')} required />
+          <input
+            className={inputCls}
+            inputMode="numeric"
+            maxLength={10}
+            placeholder="9876543210"
+            value={form.phone}
+            onChange={set('phone')}
+            required
+          />
         </div>
         <div>
           <label className={label}>Email (optional)</label>
@@ -111,18 +143,31 @@ function TenantForm({ initial, onSaved, onClose }) {
           <label className={label}>ID proof type</label>
           <select className={inputCls} value={form.idProofType} onChange={set('idProofType')}>
             <option value="">Not collected</option>
-            {Object.entries(ID_TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+            {Object.entries(ID_TYPES).map(([k, v]) => (
+              <option key={k} value={k}>
+                {v}
+              </option>
+            ))}
           </select>
         </div>
         <div>
           <label className={label}>Deposit (₹)</label>
-          <input className={inputCls} type="number" min="0" value={form.deposit} onChange={set('deposit')} required />
+          <input
+            className={inputCls}
+            type="number"
+            min="0"
+            value={form.deposit}
+            onChange={set('deposit')}
+            required
+          />
         </div>
       </div>
       <p className="text-xs text-slate-400">We store only the type of ID, never the ID number.</p>
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
       <div className="flex justify-end gap-2 pt-2">
-        <button type="button" className={btnGhost} onClick={onClose}>Cancel</button>
+        <button type="button" className={btnGhost} onClick={onClose}>
+          Cancel
+        </button>
         <button className={btnPrimary} disabled={busy}>
           {busy && <Loader2 size={16} className="animate-spin" />}
           {initial ? 'Save changes' : 'Check in'}
@@ -141,9 +186,15 @@ export default function Tenants() {
 
   const load = () => {
     const qs = status === 'all' ? '' : `?active=${status === 'active'}`;
-    return api.get(`/tenants${qs}`).then((d) => setTenants(d.tenants)).catch((e) => setError(e.message));
+    return api
+      .get(`/tenants${qs}`)
+      .then((d) => setTenants(d.tenants))
+      .catch((e) => setError(e.message));
   };
-  useEffect(() => { setTenants(null); load(); }, [status]);
+  useEffect(() => {
+    setTenants(null);
+    load();
+  }, [status]);
 
   const shown = useMemo(() => {
     const s = q.trim().toLowerCase();
@@ -158,14 +209,20 @@ export default function Tenants() {
   }, [tenants, q]);
 
   async function act(fn) {
-    try { await fn(); load(); } catch (e) { setError(e.message); }
+    try {
+      await fn();
+      load();
+    } catch (e) {
+      setError(e.message);
+    }
   }
   const checkout = (t) =>
     window.confirm(`Check out ${t.name}?\n\nThe bed becomes free and payment history is kept.`) &&
     act(() => api.post(`/tenants/${t.id}/checkout`));
   const remove = (t) =>
-    window.confirm(`Permanently delete ${t.name} and all their payment records?\n\nUse "Check out" instead to keep history.`) &&
-    act(() => api.del(`/tenants/${t.id}`));
+    window.confirm(
+      `Permanently delete ${t.name} and all their payment records?\n\nUse "Check out" instead to keep history.`
+    ) && act(() => api.del(`/tenants/${t.id}`));
 
   const tab = (v, text) => (
     <button
@@ -191,7 +248,12 @@ export default function Tenants() {
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative min-w-[220px] flex-1">
           <Search size={16} className="absolute left-3 top-3 text-slate-400" />
-          <input className={`${inputCls} pl-9`} placeholder="Search name, phone or room" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input
+            className={`${inputCls} pl-9`}
+            placeholder="Search name, phone or room"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </div>
         <div className="flex gap-1 rounded-xl border border-slate-200 bg-white p-1">
           {tab('active', 'Current')}
@@ -203,12 +265,16 @@ export default function Tenants() {
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 
       {!tenants ? (
-        <div className="flex justify-center py-20 text-indigo-600"><Loader2 className="animate-spin" /></div>
+        <div className="flex justify-center py-20 text-indigo-600">
+          <Loader2 className="animate-spin" />
+        </div>
       ) : shown.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-16 text-center">
           <Users className="mx-auto text-slate-300" size={40} />
           <h2 className="mt-3 font-semibold">No tenants found</h2>
-          <p className="mt-1 text-sm text-slate-500">Check in a tenant to a room, or change the filter.</p>
+          <p className="mt-1 text-sm text-slate-500">
+            Check in a tenant to a room, or change the filter.
+          </p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -238,18 +304,40 @@ export default function Tenants() {
                   <td className="px-4 py-3">{inr(t.deposit)}</td>
                   <td className="px-4 py-3">
                     {t.leftOn ? (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">Left {fmtDate(t.leftOn)}</span>
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                        Left {fmtDate(t.leftOn)}
+                      </span>
                     ) : (
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">Staying</span>
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
+                        Staying
+                      </span>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-1">
-                      <button onClick={() => setModal({ tenant: t })} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700" title="Edit"><Pencil size={16} /></button>
+                      <button
+                        onClick={() => setModal({ tenant: t })}
+                        className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                        title="Edit"
+                      >
+                        <Pencil size={16} />
+                      </button>
                       {!t.leftOn && (
-                        <button onClick={() => checkout(t)} className="rounded-lg p-2 text-slate-400 hover:bg-amber-50 hover:text-amber-600" title="Check out"><LogOut size={16} /></button>
+                        <button
+                          onClick={() => checkout(t)}
+                          className="rounded-lg p-2 text-slate-400 hover:bg-amber-50 hover:text-amber-600"
+                          title="Check out"
+                        >
+                          <LogOut size={16} />
+                        </button>
                       )}
-                      <button onClick={() => remove(t)} className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600" title="Delete"><Trash2 size={16} /></button>
+                      <button
+                        onClick={() => remove(t)}
+                        className="rounded-lg p-2 text-slate-400 hover:bg-red-50 hover:text-red-600"
+                        title="Delete"
+                      >
+                        <Trash2 size={16} />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -260,11 +348,17 @@ export default function Tenants() {
       )}
 
       {modal && (
-        <Modal title={modal.tenant ? `Edit ${modal.tenant.name}` : 'Check in tenant'} onClose={() => setModal(null)}>
+        <Modal
+          title={modal.tenant ? `Edit ${modal.tenant.name}` : 'Check in tenant'}
+          onClose={() => setModal(null)}
+        >
           <TenantForm
             initial={modal.tenant}
             onClose={() => setModal(null)}
-            onSaved={() => { setModal(null); load(); }}
+            onSaved={() => {
+              setModal(null);
+              load();
+            }}
           />
         </Modal>
       )}

@@ -7,7 +7,10 @@ const router = Router();
 
 const fields = {
   name: z.string().trim().min(2).max(80),
-  phone: z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit mobile number'),
   email: z.string().trim().toLowerCase().email().optional(),
   // We store only the TYPE of ID proof, never the ID number (privacy by design)
   idProofType: z.enum(['AADHAAR', 'PAN', 'PASSPORT', 'DRIVING_LICENSE', 'VOTER_ID']).optional(),
